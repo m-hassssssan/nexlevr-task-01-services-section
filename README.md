@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nexlevr section rebuild: "Four practices. One studio."
 
-## Getting Started
+Nexlevr AI-Native Full Stack internship, Beginner, Task 01: rebuild one section of nexlevr.app from scratch in Next.js and Tailwind with an AI assistant, responsive down to phone width.
 
-First, run the development server:
+This rebuilds the **"What we build"** services section of nexlevr.app:
+
+- **Desktop (1024px and up):** four cards side by side. The open card is wide and white with a red gradient title, a tagline, a description, tags and two links. The others are slim columns with the practice name turned sideways. Hovering, clicking or tabbing to a column opens it.
+- **Phone and tablet:** the same four practices as an accordion with a + that turns into a ×.
+- Keyboard and screen reader friendly (`aria-expanded`, focus rings) and respects reduced motion.
+
+## Stack
+
+Next.js (App Router), React, TypeScript, Tailwind CSS v4, `next/font` (Inter Tight, Instrument Serif, JetBrains Mono).
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. To try it on your phone on the same Wi-Fi, run `npm run dev -- -H 0.0.0.0` and open `http://<your-computer's-local-IP>:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Files
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `components/practices.ts`: the copy for the four practices
+- `components/PracticesSection.tsx`: the section (desktop cards and mobile accordion)
+- `app/globals.css`: colours and fonts
+- `PROMPT_LOG.md`: prompts and fixes (Task 03)
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Original design and copy belong to Nexlevr. This is a learning rebuild for the internship.
