@@ -28,3 +28,84 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Motion ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(110%) rotate(4deg); }
+  to   { opacity: 1; transform: translateY(0) rotate(0); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(28px); filter: blur(6px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(60px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes grow-line {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes shimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(-40px, 30px) scale(1.12); }
+  66%      { transform: translate(25px, -20px) scale(0.94); }
+}
+@keyframes pop {
+  0%   { opacity: 0; transform: scale(0.6); }
+  70%  { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes ring {
+  0%   { box-shadow: 0 0 0 0 rgba(217, 65, 43, 0.45); }
+  100% { box-shadow: 0 0 0 14px rgba(217, 65, 43, 0); }
+}
+@keyframes letter {
+  from { opacity: 0; transform: translateY(0.5em) rotateX(-70deg); filter: blur(4px); }
+  to   { opacity: 1; transform: translateY(0) rotateX(0); filter: blur(0); }
+}
+
+/* Nothing animates until the section scrolls into view. */
+.motion.armed:not(.in-view) [data-anim] { opacity: 0; }
+.motion.in-view [data-anim="rise"]    { animation: rise 1s cubic-bezier(.2,.8,.2,1) both; }
+.motion.in-view [data-anim="fade-up"] { animation: fade-up .9s cubic-bezier(.2,.8,.2,1) both; }
+.motion.in-view [data-anim="card"]    { animation: card-in 1s cubic-bezier(.2,.8,.2,1) both; }
+.motion.in-view [data-anim="line"]    { opacity: 1; transform-origin: left; animation: grow-line .9s cubic-bezier(.6,0,.2,1) both; }
+
+.shimmer-text {
+  background-image: linear-gradient(100deg, #a9241d 0%, #d9412b 25%, #f07a4a 45%, #d9412b 65%, #a9241d 85%, #d9412b 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+.drift { animation: drift 14s ease-in-out infinite; }
+
+/* Re-runs every time a card opens (the element is re-mounted with a new key). */
+.enter > * { animation: fade-up .8s cubic-bezier(.2,.8,.2,1) both; }
+.enter > *:nth-child(1) { animation-delay: .15s; }
+.enter > *:nth-child(2) { animation-delay: .22s; }
+.enter > *:nth-child(3) { animation-delay: .42s; }
+.enter > *:nth-child(4) { animation-delay: .52s; }
+.enter > *:nth-child(5) { animation-delay: .64s; }
+
+.letters { perspective: 600px; }
+.letters > span { display: inline-block; animation: letter .7s cubic-bezier(.2,.8,.2,1) both; }
+
+.pop > li { animation: pop .55s cubic-bezier(.3,1.4,.5,1) both; }
+.pop > li:nth-child(1) { animation-delay: .7s; }
+.pop > li:nth-child(2) { animation-delay: .78s; }
+.pop > li:nth-child(3) { animation-delay: .86s; }
+
+.pulse-ring { animation: ring 1.8s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .motion [data-anim] { opacity: 1 !important; animation: none !important; }
+  .shimmer-text, .drift, .pulse-ring { animation: none; }
+}

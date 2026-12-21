@@ -1,7 +1,47 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { practices, type Practice } from "./practices";
+
+/** Adds "in-view" to the section the first time it scrolls into view. */
+function useInView<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [inView, setInView] = useState(false);
+  // "armed" is only set once JavaScript runs, so the section never stays hidden without it.
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setArmed(true);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return { ref, inView, armed };
+}
+
+const delay = (s: number): CSSProperties => ({ animationDelay: `${s}s` });
+
+/** Splits a word into letters that flip up one after another. */
+function Letters({ text, start = 0 }: { text: string; start?: number }) {
+  return (
+    <span className="letters" aria-label={text}>
+      {text.split("").map((ch, i) => (
+        <span key={i} aria-hidden="true" style={delay(start + i * 0.045)}>
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 function Arrow() {
   return (
@@ -20,11 +60,11 @@ function Arrow() {
 
 function Tags({ tags }: { tags: string[] }) {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="pop flex flex-wrap gap-2">
       {tags.map((tag) => (
         <li
           key={tag}
-          className="rounded-full bg-ink/[0.05] px-4 py-1.5 text-[13px] text-ink/80"
+          className="rounded-full bg-ink/[0.05] px-4 py-1.5 text-[13px] text-ink/80 transition-colors duration-300 hover:bg-ember/10 hover:text-ember-dark"
         >
           {tag}
         </li>
@@ -44,7 +84,7 @@ function Actions() {
       </a>
       <a href="#" className="group flex items-center gap-3 text-[15px] font-semibold text-ink">
         Start a project
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-ember text-ink transition-transform group-hover:translate-x-1">
+        <span className="pulse-ring grid h-9 w-9 place-items-center rounded-full bg-ember text-ink transition-transform duration-300 group-hover:translate-x-1 group-hover:scale-110">
           <Arrow />
         </span>
       </a>
@@ -57,20 +97,36 @@ function DesktopCard({
   practice,
   open,
   onOpen,
+  index,
 }: {
   practice: Practice;
   open: boolean;
   onOpen: () => void;
+  index: number;
 }) {
+  // A soft red light that follows the pointer across the open card.
+  const [glow, setGlow] = useState({ x: 70, y: 20 });
+  const track = (e: MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setGlow({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+  };
+
   return (
     <div
+      data-anim="card"
+      style={delay(0.35 + index * 0.12)}
       onMouseEnter={onOpen}
-      className={`relative h-[620px] overflow-hidden rounded-[28px] transition-[flex-grow,background-color,box-shadow] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${
+      onMouseMove={open ? track : undefined}
+      className={`group/card relative h-[620px] overflow-hidden rounded-[28px] transition-[flex-grow,background-color,box-shadow,translate] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${
         open
           ? "grow-[4.2] bg-white shadow-[0_30px_80px_-40px_rgba(60,30,20,0.35)]"
-          : "grow bg-paper-deep hover:bg-[#e6dbcf]"
+          : "grow bg-paper-deep hover:-translate-y-2 hover:bg-[#e6dbcf] hover:shadow-[0_24px_50px_-30px_rgba(60,30,20,0.45)]"
       } basis-0`}
     >
+      {/* Light sweep across a closed column on hover */}
+      {!open && (
+        <span className="pointer-events-none absolute inset-y-0 -left-full w-full bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-1000 ease-out group-hover/card:translate-x-[200%]" />
+      )}
       <button
         type="button"
         onClick={onOpen}
@@ -89,11 +145,13 @@ function DesktopCard({
           open ? "pointer-events-none opacity-0" : "opacity-100 delay-300"
         }`}
       >
-        <span className="font-mono text-sm tracking-[0.2em] text-ink-soft">{practice.number}</span>
-        <span className="text-[68px] font-semibold leading-none tracking-tight text-ink/55 [writing-mode:vertical-rl] rotate-180">
+        <span className="font-mono text-sm tracking-[0.2em] text-ink-soft transition-colors duration-300 group-hover/card:text-ember">
+          {practice.number}
+        </span>
+        <span className="text-[68px] font-semibold leading-none tracking-tight text-ink/55 transition-[color,letter-spacing] duration-500 [writing-mode:vertical-rl] rotate-180 group-hover/card:tracking-normal group-hover/card:text-ink/80">
           {practice.name}
         </span>
-        <span className="h-1.5 w-1.5 rounded-full bg-ink/25" />
+        <span className="h-1.5 w-1.5 rounded-full bg-ink/25 transition-all duration-500 group-hover/card:h-8 group-hover/card:bg-ember" />
       </div>
 
       {/* Open card */}
@@ -104,25 +162,31 @@ function DesktopCard({
           open ? "opacity-100 delay-200" : "pointer-events-none opacity-0"
         }`}
       >
-        <div className="pointer-events-none absolute -right-24 -top-10 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(232,120,120,0.35),rgba(255,255,255,0)_70%)]" />
-        <p className="relative flex items-center gap-5 font-mono text-[13px] uppercase tracking-[0.3em] text-ink-soft">
-          <span className="text-ember">{practice.number}</span>
-          <span className="h-px w-9 bg-ink/25" />
-          {practice.kicker}
-        </p>
-        <h3 className="relative mt-auto bg-gradient-to-r from-ember-dark via-ember to-ember-light bg-clip-text pb-2 text-[clamp(72px,8vw,124px)] font-semibold leading-[0.95] tracking-[-0.04em] text-transparent">
-          {practice.name}
-        </h3>
-        <p className="relative mt-8 text-[34px] font-medium leading-tight tracking-tight">
-          {practice.tagline}
-        </p>
-        <p className="relative mt-5 max-w-[34rem] text-lg leading-relaxed text-ink-soft">
-          {practice.description}
-        </p>
-        <div className="relative mt-auto flex items-end justify-between gap-6 pt-10">
-          <Tags tags={practice.tags} />
-          <Actions />
-        </div>
+        <div className="drift pointer-events-none absolute -right-24 -top-10 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(232,120,120,0.35),rgba(255,255,255,0)_70%)]" />
+        <div
+          className="pointer-events-none absolute inset-0 transition-[background] duration-300"
+          style={{
+            background: `radial-gradient(520px circle at ${glow.x}% ${glow.y}%, rgba(217,65,43,0.10), transparent 60%)`,
+          }}
+        />
+        {open && (
+          <div key={practice.id} className="enter relative flex h-full flex-col">
+            <p className="flex items-center gap-5 font-mono text-[13px] uppercase tracking-[0.3em] text-ink-soft">
+              <span className="text-ember">{practice.number}</span>
+              <span className="h-px w-9 origin-left bg-ink/25 [animation:grow-line_.8s_.3s_both]" />
+              {practice.kicker}
+            </p>
+            <h3 className="shimmer-text mt-auto pb-2 text-[clamp(72px,8vw,124px)] font-semibold leading-[0.95] tracking-[-0.04em]">
+              <Letters text={practice.name} start={0.2} />
+            </h3>
+            <p className="mt-8 text-[34px] font-medium leading-tight tracking-tight">{practice.tagline}</p>
+            <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-ink-soft">{practice.description}</p>
+            <div className="mt-auto flex items-end justify-between gap-6 pt-10">
+              <Tags tags={practice.tags} />
+              <Actions />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -133,14 +197,18 @@ function MobileItem({
   practice,
   open,
   onToggle,
+  index,
 }: {
   practice: Practice;
   open: boolean;
   onToggle: () => void;
+  index: number;
 }) {
   return (
     <li
-      className={`overflow-hidden rounded-3xl transition-colors duration-500 ${
+      data-anim="card"
+      style={delay(0.3 + index * 0.1)}
+      className={`overflow-hidden rounded-3xl active:scale-[0.99] transition-colors duration-500 ${
         open ? "bg-white shadow-[0_20px_50px_-30px_rgba(60,30,20,0.35)]" : "bg-paper-deep"
       }`}
     >
@@ -184,7 +252,7 @@ function MobileItem({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="space-y-4 px-6 pb-7">
+          <div key={open ? "open" : "closed"} className={`space-y-4 px-6 pb-7 ${open ? "enter" : ""}`}>
             <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-ink-soft">
               {practice.kicker}
             </p>
@@ -204,38 +272,53 @@ function MobileItem({
 export default function PracticesSection() {
   const [active, setActive] = useState(practices[0].id);
   const [mobileOpen, setMobileOpen] = useState<string | null>(practices[0].id);
+  const { ref, inView, armed } = useInView<HTMLElement>();
 
   return (
     <section
+      ref={ref}
       aria-labelledby="practices-heading"
-      className="mx-auto w-full max-w-[1440px] px-5 py-20 sm:px-8 lg:px-9 lg:py-28"
+      className={`motion mx-auto w-full max-w-[1440px] px-5 py-20 sm:px-8 lg:px-9 lg:py-28 ${armed ? "armed" : ""} ${inView ? "in-view" : ""}`}
     >
       <p className="flex items-center gap-4 font-mono text-xs uppercase tracking-[0.3em] text-ink-soft">
-        <span className="h-px w-12 bg-ink/40" />
-        What we build
+        <span data-anim="line" className="h-px w-12 bg-ink/40" />
+        <span data-anim="fade-up" style={delay(0.2)}>What we build</span>
       </p>
       <h2
         id="practices-heading"
         className="mt-6 text-[clamp(56px,11vw,150px)] font-semibold leading-[0.9] tracking-[-0.045em]"
       >
-        Four practices.
-        <span className="block bg-gradient-to-r from-ember-dark via-ember to-ember-light bg-clip-text pb-4 font-serif text-[1.08em] font-normal italic leading-[1] tracking-[-0.02em] text-transparent">
-          One studio.
+        {["Four", "practices."].map((word, i) => (
+          <span key={word} className="mr-[0.22em] inline-block overflow-hidden pb-[0.08em] align-top">
+            <span data-anim="rise" className="inline-block" style={delay(0.1 + i * 0.12)}>
+              {word}
+            </span>
+          </span>
+        ))}
+        <span className="block overflow-hidden pb-4">
+          <span
+            data-anim="rise"
+            style={delay(0.4)}
+            className="shimmer-text inline-block font-serif text-[1.08em] font-normal italic leading-[1] tracking-[-0.02em]"
+          >
+            One studio.
+          </span>
         </span>
       </h2>
 
       {/* Desktop */}
       <div className="mt-14 hidden gap-3 lg:flex">
-        {practices.map((p) => (
-          <DesktopCard key={p.id} practice={p} open={active === p.id} onOpen={() => setActive(p.id)} />
+        {practices.map((p, i) => (
+          <DesktopCard key={p.id} index={i} practice={p} open={active === p.id} onOpen={() => setActive(p.id)} />
         ))}
       </div>
 
       {/* Phone and tablet */}
       <ul className="mt-10 space-y-3 lg:hidden">
-        {practices.map((p) => (
+        {practices.map((p, i) => (
           <MobileItem
             key={p.id}
+            index={i}
             practice={p}
             open={mobileOpen === p.id}
             onToggle={() => setMobileOpen(mobileOpen === p.id ? null : p.id)}

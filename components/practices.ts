@@ -45,7 +45,7 @@ export const practices: Practice[] = [
     number: "04",
     name: "Build",
     kicker: "Custom AI products and systems",
-    tagline: "Your own AI, built on your data.",
+    tagline: "Intelligence, made to measure.",
     description:
       "Custom AI platforms, intelligent dashboards and AI-native products engineered around your data, giving you an edge competitors can't copy.",
     tags: ["Custom AI platforms", "Intelligent dashboards", "AI strategy"],
