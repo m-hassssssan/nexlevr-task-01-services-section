@@ -26,6 +26,5 @@ Open http://localhost:3000. To try it on your phone on the same Wi-Fi, run `npm 
 - `components/practices.ts`: the copy for the four practices
 - `components/PracticesSection.tsx`: the section (desktop cards and mobile accordion)
 - `app/globals.css`: colours and fonts
-- `PROMPT_LOG.md`: prompts and fixes (Task 03)
 
 Original design and copy belong to Nexlevr. This is a learning rebuild for the internship.
