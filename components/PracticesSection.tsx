@@ -31,11 +31,20 @@ function useInView<T extends HTMLElement>() {
 const delay = (s: number): CSSProperties => ({ animationDelay: `${s}s` });
 
 /** Splits a word into letters that flip up one after another. */
+// Each letter gets its own colour along the red gradient. A text-clipped gradient on the
+// parent breaks in Chrome once the letters are transformed, so the colour lives on each letter.
+const FROM = [169, 36, 29];
+const TO = [232, 97, 58];
+function mix(t: number) {
+  return `rgb(${FROM.map((f, k) => Math.round(f + (TO[k] - f) * t)).join(",")})`;
+}
+
 function Letters({ text, start = 0 }: { text: string; start?: number }) {
+  const n = Math.max(text.length - 1, 1);
   return (
     <span className="letters" aria-label={text}>
       {text.split("").map((ch, i) => (
-        <span key={i} aria-hidden="true" style={delay(start + i * 0.045)}>
+        <span key={i} aria-hidden="true" style={{ ...delay(start + i * 0.045), color: mix(i / n) }}>
           {ch}
         </span>
       ))}
@@ -176,7 +185,7 @@ function DesktopCard({
               <span className="h-px w-9 origin-left bg-ink/25 [animation:grow-line_.8s_.3s_both]" />
               {practice.kicker}
             </p>
-            <h3 className="shimmer-text mt-auto pb-2 text-[clamp(72px,8vw,124px)] font-semibold leading-[0.95] tracking-[-0.04em]">
+            <h3 className="mt-auto pb-2 text-[clamp(72px,8vw,124px)] font-semibold leading-[0.95] tracking-[-0.04em]">
               <Letters text={practice.name} start={0.2} />
             </h3>
             <p className="mt-8 text-[34px] font-medium leading-tight tracking-tight">{practice.tagline}</p>
